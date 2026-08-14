@@ -14,14 +14,21 @@ paths:
   residue:
     - ~/Library/Logs
     - ~/Library/Logs/DiagnosticReports
+    - ~/Library/Logs/CrashReporter
+    - ~/Library/Logs/CoreDuet
     - ~/Library/Application Support/CrashReporter
     - ~/.zsh_history
+    - ~/.zsh_sessions
     - ~/.bash_history
     - ~/.python_history
     - ~/.lesshst
+    - ~/.ash_history
+    - ~/.histfile
   corpus: []
   session: []
 actions:
+  lock:
+    - residue_sweep
   tidy:
     - residue_sweep
   rotate:

@@ -69,6 +69,8 @@ func Run(args []string) int {
 		return workshop(rest)
 	case "verify":
 		return verify()
+	case "prove":
+		return prove(rest)
 	case "sim":
 		return sim(rest)
 	case "scan":
@@ -104,8 +106,8 @@ func help() {
 	fmt.Println("bar        menu extra (Mac)")
 	fmt.Println("policy     export|import")
 	fmt.Println("tidy       preview maintenance plan")
-	fmt.Println("lock       lock session and drop live caches")
-	fmt.Println("rotate     retire local secret material")
+	fmt.Println("lock       test only — theft is handled by helper, not this")
+	fmt.Println("rotate     test / phone remote — helper also rotates on quiet/leak")
 	fmt.Println("recover    mark this machine as attended")
 	fmt.Println("helper     background helper (run|guard|install)")
 	fmt.Println("absorb     encrypt a file into the local store")
@@ -117,6 +119,7 @@ func help() {
 	fmt.Println("scan       find unmapped app folders")
 	fmt.Println("pin        set daily/guest codes")
 	fmt.Println("unlock     enter a code")
+	fmt.Println("prove      re-check last receipt")
 }
 
 func setup() int {
@@ -170,7 +173,8 @@ func setup() int {
 	if sec != "" {
 		fmt.Println("access key written to", engine.PairSecretPath())
 	}
-	fmt.Println("next: helper install   (Mac) or helper run")
+	fmt.Println("arming background helper (theft does not use the lock command)")
+	_ = installHelper()
 	return 0
 }
 
@@ -237,7 +241,9 @@ func trigger(kind core.ManualTrigger, args []string) int {
 	p := engine.LoadPolicy()
 	cat := packs.Load(host)
 	st := engine.LoadState()
-	_ = engine.EnsureVault()
+	if kind != core.ManualLeak && kind != core.ManualDecoy {
+		_ = engine.EnsureVault()
+	}
 	rep := engine.Tick(host, p, cat, &st, kind, dry)
 	if rep == nil {
 		fmt.Println("no change")
@@ -257,6 +263,35 @@ func trigger(kind core.ManualTrigger, args []string) int {
 			mark = "left"
 		}
 		fmt.Printf("check %s %s %s\n", mark, c.Pack, c.Want)
+	}
+	if !dry {
+		rec := engine.BuildReceipt(rep.Plan, *rep, host.Collect(p.USBAllowlist, p.PeerStatusFile).DiskEnc)
+		_ = rec.Save(engine.ReceiptPath())
+		fmt.Println("receipt", rec.Summary())
+		fmt.Println("saved", engine.ReceiptPath())
+		if rec.Leftover > 0 {
+			return 1
+		}
+	}
+	return 0
+}
+
+func prove(args []string) int {
+	path := engine.ReceiptPath()
+	if len(args) > 0 {
+		path = args[0]
+	}
+	ok, left, err := engine.Reprove(path)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	fmt.Printf("still_absent=%d leftover=%d\n", ok, len(left))
+	for _, p := range left {
+		fmt.Println("left", p)
+	}
+	if len(left) > 0 {
+		return 1
 	}
 	return 0
 }

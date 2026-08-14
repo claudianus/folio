@@ -29,8 +29,12 @@ func Verify(plan core.Plan, packs []core.AppPack, home, app string, dry bool) []
 		if !ok || len(pack.Verify.MustAbsent) == 0 {
 			continue
 		}
-		if a.Verb != core.VerbSessionKill && a.Verb != core.VerbProfileRetire {
+		if a.Verb != core.VerbSessionKill && a.Verb != core.VerbProfileRetire && a.Verb != core.VerbResidueSweep {
 			continue
+		}
+		want := pack.Verify.MustAbsent
+		if a.Verb == core.VerbResidueSweep && len(want) == 0 {
+			want = pack.PathsFor("residue")
 		}
 		expanded := core.ExpandPackPaths(pack, pack.Verify.MustAbsent, a.Role, home, nil)
 		allowed, _ := platform.Filter(expanded, home, app)

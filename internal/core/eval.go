@@ -24,9 +24,19 @@ func Evaluate(policy Policy, state AgentState, packs []AppPack, snap TriggerSnap
 
 	if snap.IdleFor != nil && *snap.IdleFor < 20*time.Second {
 		next.LastPresenceUTC = snap.Now
-		if !next.SensitiveDead && (!policy.RequireSecondFactor || (snap.PeerNearby != nil && *snap.PeerNearby)) {
-			next.LastApplied = 0
-			next.SensitiveUnlocked = true
+		// Typing on a seized machine must not undo lock. Only a fresh companion
+		// (or a lock weaker than hot) may reopen.
+		if !next.SensitiveDead {
+			peerOK := snap.PeerNearby != nil && *snap.PeerNearby
+			weak := PlanDepth(next.LastApplied) < DepthHotSeize
+			if policy.RequireSecondFactor && !peerOK {
+				// keep locked
+			} else if !weak && !peerOK {
+				// keep seized
+			} else {
+				next.LastApplied = 0
+				next.SensitiveUnlocked = true
+			}
 		}
 	}
 
@@ -116,7 +126,7 @@ func selectDepth(policy Policy, state AgentState, snap TriggerSnapshot) (PlanDep
 		return DepthHotSeize, "power removed"
 	}
 	if policy.HotSeize.OnLidClose && snap.LidClosed != nil && *snap.LidClosed {
-		return DepthSoftLock, "lid"
+		return DepthHotSeize, "lid"
 	}
 	if snap.ScreenLocked {
 		return DepthSoftLock, "screen"

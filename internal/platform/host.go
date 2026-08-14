@@ -164,13 +164,22 @@ func usbIDs() []string {
 }
 
 func readPeer(configured string) *bool {
-	raw, err := os.ReadFile(PeerPath(configured))
+	path := PeerPath(configured)
+	st, err := os.Stat(path)
+	if err != nil {
+		return nil
+	}
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		return nil
 	}
 	s := strings.TrimSpace(string(raw))
 	switch strings.ToLower(s) {
 	case "near", "1", "ok":
+		// A leftover "near" on a stolen disk must not stay true forever.
+		if time.Since(st.ModTime()) > 2*time.Minute {
+			return nil
+		}
 		return boolPtr(true)
 	case "far", "0", "away":
 		return boolPtr(false)

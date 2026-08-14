@@ -9,6 +9,17 @@ import (
 	"github.com/claudianus/folio/internal/platform"
 )
 
+func TestEraseRemovesDirectoryTree(t *testing.T) {
+	dir := t.TempDir()
+	root := filepath.Join(dir, "Logs")
+	_ = os.MkdirAll(filepath.Join(root, "App"), 0o755)
+	_ = os.WriteFile(filepath.Join(root, "App", "app.log"), []byte("x"), 0o600)
+	r := Erase(root, false)
+	if !r.Removed || fileExists(root) {
+		t.Fatalf("%+v exists=%v", r, fileExists(root))
+	}
+}
+
 func TestEraseRemovesFile(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "note.txt")
@@ -18,6 +29,9 @@ func TestEraseRemovesFile(t *testing.T) {
 	r := Erase(file, false)
 	if !r.Removed || fileExists(file) {
 		t.Fatalf("%+v", r)
+	}
+	if r.Method == "" {
+		t.Fatal("method")
 	}
 }
 

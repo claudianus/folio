@@ -138,6 +138,19 @@ func TestActiveInputAutoRecovers(t *testing.T) {
 	}
 }
 
+func TestTypingDoesNotUndoSeizeWithoutPeer(t *testing.T) {
+	p := DefaultPolicy()
+	p.RequireSecondFactor = false
+	st := NewState()
+	st.LastApplied = int(DepthHotSeize)
+	st.SensitiveUnlocked = false
+	idle := 2 * time.Second
+	d := Evaluate(p, st, nil, TriggerSnapshot{Now: time.Now().UTC(), IdleFor: &idle})
+	if d.Next.LastApplied != int(DepthHotSeize) || d.Next.SensitiveUnlocked {
+		t.Fatalf("thief typing must not undo lock %+v", d.Next)
+	}
+}
+
 func TestDoesNotRefireSameDepth(t *testing.T) {
 	p := DefaultPolicy()
 	p.PresenceLease = "00:01:00"

@@ -44,7 +44,7 @@ Pack catalogs are compiled into the binary (`go run ./tools/cloak` first).
 
 Destructive actions require `--confirm`. Paths outside your home directory are ignored.
 
-Optional extras: `sim` dry-runs a situation, `scan` lists app folders that are not in a pack, `pin` stores a daily code and a guest code, `unlock` chooses which profile to open. With `discover: true` (default), Folio also inventories folders under `~/Library` and applies cache maps to apps it has never seen before. Deletes unlink files and drop local Time Machine snapshots; APFS copy-on-write means overwrite is not used.
+Optional extras: `sim` dry-runs a situation, `scan` lists app folders that are not in a pack, `pin` stores a daily code and a guest code, `unlock` chooses which profile to open. With `discover: true` (default), Folio also inventories folders under `~/Library` and applies cache maps to apps it has never seen before. Deletes follow NIST SP 800-88: on APFS, unlink plus local snapshot drop (overwrite is not a purge on copy-on-write). On other volumes, a DoD 5220.22-M three-pass overwrite then unlink. A receipt records which method ran.
 
 Settings live in `~/Library/Application Support/Folio`.
 
