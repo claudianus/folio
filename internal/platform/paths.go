@@ -20,6 +20,9 @@ func AppHome() string {
 	if env := os.Getenv(cover.HomeEnv()); env != "" {
 		return env
 	}
+	if Portable() {
+		return EnsurePortableHome()
+	}
 	home := Home()
 	switch runtime.GOOS {
 	case "darwin":

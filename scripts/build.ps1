@@ -9,8 +9,9 @@ $key = -join ((1..24) | ForEach-Object { '{0:x}' -f (Get-Random -Max 16) })
 if ($env:FOLIO_KEY) { $key = $env:FOLIO_KEY }
 
 go run ./tools/cloak -in packs/macos -out internal/packs/cloaked
+go run ./tools/cloak -in packs/windows -out internal/packs/cloaked-win
 
-$ld = "-s -w -X github.com/claudianus/folio/internal/cover.Name=Folio -X github.com/claudianus/folio/internal/cover.Version=3.4.0 -X github.com/claudianus/folio/internal/packs.Key=$key"
+$ld = "-s -w -X github.com/claudianus/folio/internal/cover.Name=Folio -X github.com/claudianus/folio/internal/cover.Version=3.5.0 -X github.com/claudianus/folio/internal/packs.Key=$key"
 New-Item -ItemType Directory -Force -Path dist | Out-Null
 
 function Build($goos, $goarch, $out) {

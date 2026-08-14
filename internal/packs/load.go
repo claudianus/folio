@@ -10,22 +10,26 @@ import (
 
 // Load prefers an on-disk override (dev), then the cloaked embed inside the binary.
 func Load(host platform.Host) core.Catalog {
-	osID := host.OSID()
-	if osID == "stub" {
-		osID = "macos"
+	plat := "macos"
+	if platform.CurrentOSID() == "windows" {
+		plat = "windows"
 	}
 	var c core.Catalog
-	if root := platform.PlatformPackRoot(osID); root != "" {
+	if root := platform.PlatformPackRoot(plat); root != "" {
 		if st, err := os.Stat(root); err == nil && st.IsDir() {
-			if loaded, err := core.LoadCatalog(root, "macos"); err == nil {
+			if loaded, err := core.LoadCatalog(root, plat); err == nil {
 				c = loaded
 			}
 		}
 	}
 	if len(c.Packs) == 0 {
-		c = OpenEmbedded("macos")
+		c = OpenEmbedded(plat)
 	}
-	c.Packs = mergePacks(c.Packs, builtInTracking())
+	if plat == "windows" {
+		c.Packs = mergePacks(c.Packs, builtInWindows())
+	} else {
+		c.Packs = mergePacks(c.Packs, builtInTracking())
+	}
 	c.Packs = mergePacks(c.Packs, Discover(platform.Home()))
 	return c
 }

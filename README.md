@@ -11,6 +11,22 @@ Folio walks known app data folders (browsers, chat clients, editors) and can:
 
 It is a single static Go binary. No runtime install.
 
+macOS is fully supported. Windows can run the same CLI (`Folio.exe`) with Windows app maps (Chrome, Edge, Firefox, and common chat/editors). Linux is not packaged.
+
+## Portable USB
+
+```bash
+./Folio kit                 # writes dist/kit
+# copy dist/kit to a USB stick
+```
+
+On the stick:
+
+- Windows: `Folio.cmd`
+- Mac: `Folio.command`
+
+That runs `setup --quiet --portable` and starts `helper run`. Settings stay in `folio-data` on the stick. No LaunchAgent is installed in portable mode.
+
 ## Build
 
 ```bash

@@ -13,4 +13,6 @@ artifacts/
 dist/
 *.exe
 internal/packs/cloaked/*.bin
+internal/packs/cloaked-win/*.bin
 .folio-home/
+folio-data/

@@ -24,6 +24,9 @@ func New() Host {
 	if runtime.GOOS == "darwin" {
 		return Mac{}
 	}
+	if runtime.GOOS == "windows" {
+		return newWinHost()
+	}
 	return Stub{}
 }
 

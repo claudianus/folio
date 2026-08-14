@@ -1,0 +1,32 @@
+id: chrome
+platform: windows
+category: browser
+title: Google Chrome
+identity:
+  process_names: [chrome]
+  profile_roots:
+    - "%LOCALAPPDATA%/Google/Chrome/User Data"
+profiles:
+  - name: Default
+    role: decoy
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/Cookies"
+    - "{profile}/Network/Cookies"
+    - "{profile}/Login Data"
+    - "{profile}/Sessions"
+  corpus:
+    - "{profile}/History"
+    - "{profile}/Local Storage"
+    - "{profile}/IndexedDB"
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/Code Cache"
+  preserve:
+    - "{profile}/Preferences"
+actions:
+  lock: [session_kill]
+  tidy: [session_kill, profile_retire, residue_sweep]
+  rotate: [session_kill, profile_retire, residue_sweep]

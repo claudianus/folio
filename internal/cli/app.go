@@ -28,7 +28,9 @@ func Run(args []string) int {
 	cmd, rest := args[0], args[1:]
 	switch cmd {
 	case "setup":
-		return setup()
+		return setup(rest)
+	case "kit":
+		return kitCmd(rest)
 	case "status":
 		return status()
 	case "doctor":
@@ -99,7 +101,8 @@ func Run(args []string) int {
 
 func help() {
 	fmt.Printf("%s %s\n%s\n\n", cover.Name, cover.Version, cover.Tagline)
-	fmt.Println("setup      first-run settings")
+	fmt.Println("setup      first-run settings [--quiet] [--portable]")
+	fmt.Println("kit        write a USB folder (folio-data + launchers)")
 	fmt.Println("status     cache helper status")
 	fmt.Println("doctor     health check")
 	fmt.Println("pair       companion near/far/code")
@@ -122,10 +125,18 @@ func help() {
 	fmt.Println("prove      re-check last receipt")
 }
 
-func setup() int {
-	fmt.Printf("%s setup. This Mac only.\n", cover.Name)
-	lifestyle := ask("use pattern [home/mobile/shared]", "mobile")
+func setup(args []string) int {
+	quiet := has(args, "--quiet")
+	if has(args, "--portable") {
+		_ = os.Setenv("FOLIO_PORTABLE", "1")
+		fmt.Println("portable", platform.EnsurePortableHome())
+	}
+	fmt.Printf("%s setup (%s)\n", cover.Name, platform.CurrentOSID())
+	lifestyle := "mobile"
 	p := core.DefaultPolicy()
+	if !quiet {
+		lifestyle = ask("use pattern [home/mobile/shared]", "mobile")
+	}
 	switch lifestyle {
 	case "mobile", "이동":
 		p.PresenceLease = "00:02:00"
@@ -139,16 +150,21 @@ func setup() int {
 		p.PresenceLease = "00:10:00"
 		p.HotSeize.OnDockUnplug = false
 	}
-	p.PresenceLease = ask("idle lock after (hh:mm:ss)", p.PresenceLease)
-	p.DeadmanLease = ask("quiet rotate after", p.DeadmanLease)
-	p.HotSeize.OnPeerLost = yes("lock when companion is away?", true)
-	p.HotSeize.OnDockUnplug = yes("lock when power is pulled?", lifestyle == "mobile" || lifestyle == "이동")
-	p.HotSeize.OnUnknownUSB = yes("lock on unknown accessory?", true)
-	p.Decoy.PreserveDefaultBrowserProfile = yes("keep the everyday browser profile?", true)
-	if yes("allow host purge? default no", false) {
-		p.MachineMode = "burn"
-	} else {
-		p.MachineMode = "keep"
+	if !quiet {
+		p.PresenceLease = ask("idle lock after (hh:mm:ss)", p.PresenceLease)
+		p.DeadmanLease = ask("quiet rotate after", p.DeadmanLease)
+		p.HotSeize.OnPeerLost = yes("lock when companion is away?", true)
+		p.HotSeize.OnDockUnplug = yes("lock when power is pulled?", lifestyle == "mobile" || lifestyle == "이동")
+		p.HotSeize.OnUnknownUSB = yes("lock on unknown accessory?", true)
+		p.Decoy.PreserveDefaultBrowserProfile = yes("keep the everyday browser profile?", true)
+		if yes("allow host purge? default no", false) {
+			p.MachineMode = "burn"
+		} else {
+			p.MachineMode = "keep"
+		}
+	}
+	if quiet && platform.CurrentOSID() != "macos" {
+		p.RequireDiskEnc = false
 	}
 	p.EpochWatchPaths = []string{
 		filepath.Join(platform.AppHome(), "gen"),
@@ -173,8 +189,27 @@ func setup() int {
 	if sec != "" {
 		fmt.Println("access key written to", engine.PairSecretPath())
 	}
+	if platform.Portable() {
+		fmt.Println("portable mode: settings stay on this drive")
+		fmt.Println("start helper: Folio helper run")
+		return 0
+	}
 	fmt.Println("arming background helper (theft does not use the lock command)")
 	_ = installHelper()
+	return 0
+}
+
+func kitCmd(args []string) int {
+	dest := ""
+	if len(args) > 0 {
+		dest = args[0]
+	}
+	out, err := engine.WriteKit(dest)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	fmt.Println("kit", out)
 	return 0
 }
 
@@ -184,6 +219,7 @@ func status() int {
 	st := engine.LoadState()
 	f := host.Collect(p.USBAllowlist, p.PeerStatusFile)
 	fmt.Printf("product    %s %s\n", cover.Name, cover.Version)
+	fmt.Printf("portable   %v home=%s\n", platform.Portable(), platform.AppHome())
 	fmt.Printf("host       %s (%s)\n", platform.CurrentOSID(), host.OSID())
 	fmt.Printf("mode       %s\n", p.MachineMode)
 	fmt.Printf("generation %d watch=%d\n", st.Epoch, engine.HighestEpoch(p, st.Epoch))
@@ -329,6 +365,10 @@ func helper(args []string) int {
 }
 
 func installHelper() int {
+	if platform.Portable() {
+		fmt.Println("portable: skip LaunchAgent; use helper run")
+		return 0
+	}
 	exe, err := os.Executable()
 	if err != nil {
 		exe = cover.Name

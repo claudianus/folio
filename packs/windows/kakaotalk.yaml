@@ -1,0 +1,20 @@
+id: kakaotalk
+platform: windows
+category: messenger
+title: KakaoTalk
+identity:
+  process_names: [KakaoTalk]
+  profile_roots:
+    - "%APPDATA%/Kakao/KakaoTalk"
+    - "%LOCALAPPDATA%/Kakao/KakaoTalk"
+paths:
+  session:
+    - "{profile}"
+  corpus:
+    - "{profile}"
+  residue:
+    - "{profile}"
+actions:
+  lock: [session_kill]
+  tidy: [session_kill, profile_retire, residue_sweep]
+  rotate: [session_kill, profile_retire, residue_sweep]

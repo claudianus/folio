@@ -1,0 +1,21 @@
+id: firefox
+platform: windows
+category: browser
+title: Firefox
+identity:
+  process_names: [firefox]
+  profile_roots:
+    - "%APPDATA%/Mozilla/Firefox/Profiles"
+paths:
+  session:
+    - "{profile}/cookies.sqlite"
+    - "{profile}/sessionstore.jsonlz4"
+  corpus:
+    - "{profile}/places.sqlite"
+    - "{profile}/storage"
+  residue:
+    - "{profile}/cache2"
+actions:
+  lock: [session_kill]
+  tidy: [session_kill, profile_retire, residue_sweep]
+  rotate: [session_kill, profile_retire, residue_sweep]

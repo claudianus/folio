@@ -16,6 +16,8 @@ func ScanSupport(home string, packs []AppPack) (matched, unknown []ScanHit) {
 		filepath.Join(home, "Library", "Application Support"),
 		filepath.Join(home, "Library", "Containers"),
 		filepath.Join(home, "Library", "Group Containers"),
+		os.Getenv("LOCALAPPDATA"),
+		os.Getenv("APPDATA"),
 	}
 	known := map[string]string{}
 	for _, p := range packs {

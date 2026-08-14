@@ -1,0 +1,19 @@
+id: slack
+platform: windows
+category: messenger
+title: Slack
+identity:
+  process_names: [slack]
+  profile_roots:
+    - "%APPDATA%/Slack"
+paths:
+  session:
+    - "{profile}/Cookies"
+    - "{profile}/Local Storage"
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/logs"
+actions:
+  lock: [session_kill]
+  tidy: [session_kill, residue_sweep]
+  rotate: [session_kill, profile_retire, residue_sweep]

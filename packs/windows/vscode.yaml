@@ -1,0 +1,22 @@
+id: vscode
+platform: windows
+category: editor
+title: VS Code
+identity:
+  process_names: [Code]
+  profile_roots:
+    - "%APPDATA%/Code"
+paths:
+  session:
+    - "{profile}/User/globalStorage"
+    - "{profile}/User/workspaceStorage"
+  corpus:
+    - "{profile}/User/History"
+    - "{profile}/Backups"
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/logs"
+actions:
+  lock: [session_kill, workspace_unmount]
+  tidy: [session_kill, profile_retire, residue_sweep]
+  rotate: [session_kill, profile_retire, residue_sweep]

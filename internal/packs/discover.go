@@ -13,6 +13,8 @@ var skipNames = map[string]struct{}{
 	"folio": {}, "crashreporter": {}, "cloudkit": {}, "dock": {},
 	"com.apple.tcc": {}, "callhistorydb": {}, "callhistorytransactions": {},
 	"knowledge": {}, "addressbook": {}, "icloud": {},
+	"packages": {}, "temp": {}, "tmp": {}, "nuget": {}, "pip": {},
+	"nvidia": {}, "d3dscache": {}, "crashdumps": {}, "programs": {},
 }
 
 func Discover(home string) []core.AppPack {
@@ -54,6 +56,16 @@ func Discover(home string) []core.AppPack {
 			add(p)
 		}
 	})
+	for _, root := range []string{os.Getenv("LOCALAPPDATA"), os.Getenv("APPDATA")} {
+		if root == "" {
+			continue
+		}
+		walkKids(root, func(dir string) {
+			if p, ok := classify(dir, "win"); ok {
+				add(p)
+			}
+		})
+	}
 	return out
 }
 

@@ -8,6 +8,7 @@ import (
 
 func ExpandHome(path, home string) string {
 	path = strings.TrimSpace(path)
+	path = os.ExpandEnv(path)
 	if path == "~" {
 		return home
 	}

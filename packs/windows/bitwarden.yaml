@@ -1,0 +1,17 @@
+id: bitwarden
+platform: windows
+category: password
+title: Bitwarden
+identity:
+  process_names: [Bitwarden]
+  profile_roots:
+    - "%APPDATA%/Bitwarden"
+paths:
+  keys:
+    - "{profile}"
+  session:
+    - "{profile}"
+actions:
+  lock: [session_kill]
+  tidy: [session_kill, key_kill]
+  rotate: [session_kill, key_kill, profile_retire]
