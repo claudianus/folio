@@ -1,0 +1,33 @@
+id: os-user-hygiene
+platform: macos
+category: os
+title: User traces
+summary: Home logs, shell history, crash reports. System log store is untouched.
+identity:
+  bundle_ids: []
+  profile_roots:
+    - ~/Library/Logs
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  residue:
+    - ~/Library/Logs
+    - ~/Library/Logs/DiagnosticReports
+    - ~/Library/Application Support/CrashReporter
+    - ~/.zsh_history
+    - ~/.bash_history
+    - ~/.python_history
+    - ~/.lesshst
+  corpus: []
+  session: []
+actions:
+  tidy:
+    - residue_sweep
+  rotate:
+    - residue_sweep
+cannot_reach:
+    - /var/log
+    - unified logging store
+    - firmware NVRAM
+    - isp records

@@ -1,0 +1,33 @@
+id: telegram
+platform: macos
+category: messenger
+title: Telegram
+identity:
+  bundle_ids:
+    - ru.keepcoder.Telegram
+  process_names:
+    - Telegram
+  profile_roots:
+    - ~/Library/Group Containers/6N38VWS5BX.ru.keepcoder.Telegram
+    - ~/Library/Application Support/Telegram Desktop
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}"
+  corpus:
+    - "{profile}"
+  residue:
+    - ~/Library/Caches/ru.keepcoder.Telegram
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep

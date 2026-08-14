@@ -1,0 +1,45 @@
+id: antigravity
+platform: macos
+category: editor
+title: Assistant IDE
+summary: Agent session, chat, workspace storage.
+identity:
+  bundle_ids:
+    - com.google.antigravity
+    - com.antigravity.app
+  profile_roots:
+    - ~/Library/Application Support/Antigravity
+    - ~/Library/Application Support/Google/Antigravity
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/User/globalStorage"
+    - "{profile}/User/workspaceStorage"
+    - "{profile}/Session Storage"
+  corpus:
+    - "{profile}/User/History"
+    - "{profile}/User/globalStorage"
+    - "{profile}/User/workspaceStorage"
+    - "{profile}/logs"
+    - ~/.antigravity
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/CachedData"
+    - "{profile}/Code Cache"
+    - "{profile}/logs"
+actions:
+  lock:
+    - session_kill
+    - workspace_unmount
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+cannot_reach:
+    - hosted model logs

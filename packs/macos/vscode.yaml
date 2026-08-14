@@ -1,0 +1,42 @@
+id: vscode
+platform: macos
+category: editor
+title: Editor
+summary: Local history, workspace storage, extension global storage.
+identity:
+  bundle_ids:
+    - com.microsoft.VSCode
+  profile_roots:
+    - ~/Library/Application Support/Code
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/User/globalStorage"
+    - "{profile}/User/workspaceStorage"
+  corpus:
+    - "{profile}/User/History"
+    - "{profile}/Backups"
+    - "{profile}/User/globalStorage"
+    - "{profile}/User/workspaceStorage"
+    - ~/.vscode
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/CachedData"
+    - "{profile}/Code Cache"
+    - "{profile}/logs"
+actions:
+  lock:
+    - session_kill
+    - workspace_unmount
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+cannot_reach:
+    - hosted assistant logs

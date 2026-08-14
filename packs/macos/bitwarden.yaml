@@ -1,0 +1,36 @@
+id: bitwarden
+platform: macos
+category: password
+title: Vault
+summary: Local vault and extension storage. Key retirement is the primitive.
+identity:
+  bundle_ids:
+    - com.bitwarden.desktop
+  profile_roots:
+    - ~/Library/Application Support/Bitwarden
+    - ~/Library/Application Support/Google/Chrome/Default/Local Extension Settings/nngceckbapebfimnlniiiahkandclblb
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  keys:
+    - "{profile}/data.json"
+    - "{profile}"
+  session:
+    - "{profile}"
+  corpus:
+    - "{profile}"
+  residue:
+    - ~/Library/Caches/com.bitwarden.desktop
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - key_kill
+  rotate:
+    - session_kill
+    - key_kill
+    - profile_retire
+cannot_reach:
+    - hosted vault replica

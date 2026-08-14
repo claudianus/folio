@@ -1,0 +1,63 @@
+id: chrome
+platform: macos
+category: browser
+title: Google Chrome
+summary: Sensitive profile cookies, history, local storage. Default stays decoy.
+identity:
+  bundle_ids:
+    - com.google.Chrome
+  process_names:
+    - Google Chrome
+  profile_roots:
+    - ~/Library/Application Support/Google/Chrome
+profiles:
+  - name: Default
+    role: decoy
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/Cookies"
+    - "{profile}/Network/Cookies"
+    - "{profile}/Web Data"
+    - "{profile}/Login Data"
+    - "{profile}/Login Data For Account"
+    - "{profile}/Sessions"
+    - "{profile}/Session Storage"
+  corpus:
+    - "{profile}/History"
+    - "{profile}/History-journal"
+    - "{profile}/Visited Links"
+    - "{profile}/Local Storage"
+    - "{profile}/IndexedDB"
+    - "{profile}/File System"
+    - "{profile}/Service Worker"
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/Code Cache"
+    - "{profile}/GPUCache"
+    - "{profile}/Storage"
+  preserve:
+    - "{profile}/Preferences"
+  cloud: []
+actions:
+  soft:
+    - session_kill
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+verify:
+  must_absent:
+    - "{profile}/Cookies"
+    - "{profile}/History"
+  must_present_if_decoy:
+    - "{profile}/Preferences"
+cannot_reach:
+    - remote account history

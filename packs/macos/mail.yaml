@@ -1,0 +1,36 @@
+id: mail
+platform: macos
+category: mail
+title: Mail
+summary: Local mailbox, attachments, index. IMAP originals stay remote.
+identity:
+  bundle_ids:
+    - com.apple.mail
+  profile_roots:
+    - ~/Library/Mail
+    - ~/Library/Containers/com.apple.mail
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}"
+  corpus:
+    - "{profile}"
+    - ~/Library/Mail Downloads
+  residue:
+    - ~/Library/Caches/com.apple.mail
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+    - cloud_unlink_self
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+cannot_reach:
+    - IMAP originals

@@ -1,0 +1,40 @@
+id: cursor
+platform: macos
+category: editor
+title: Cursor
+identity:
+  bundle_ids:
+    - com.todesktop.230313mzl4w4u92
+    - com.cursor.Cursor
+  process_names:
+    - Cursor
+  profile_roots:
+    - ~/Library/Application Support/Cursor
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/User/globalStorage"
+    - "{profile}/User/workspaceStorage"
+  corpus:
+    - "{profile}/User/History"
+    - "{profile}/User/globalStorage"
+    - "{profile}/User/workspaceStorage"
+    - ~/.cursor
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/CachedData"
+    - "{profile}/logs"
+actions:
+  lock:
+    - session_kill
+    - workspace_unmount
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep

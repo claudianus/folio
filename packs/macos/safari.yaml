@@ -1,0 +1,41 @@
+id: safari
+platform: macos
+category: browser
+title: Safari
+summary: User-library history, cookies, local storage.
+identity:
+  bundle_ids:
+    - com.apple.Safari
+  profile_roots:
+    - ~/Library/Safari
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/LocalStorage"
+    - ~/Library/Cookies/Cookies.binarycookies
+  corpus:
+    - "{profile}/History.db"
+    - "{profile}/History.db-wal"
+    - "{profile}/History.db-shm"
+    - "{profile}/Downloads.plist"
+    - "{profile}/Form Values"
+    - "{profile}/RecentlyClosedTabs.plist"
+  residue:
+    - ~/Library/Caches/com.apple.Safari
+    - "{profile}/Touch Icons Cache"
+  preserve: []
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+cannot_reach:
+    - iCloud tabs

@@ -1,0 +1,38 @@
+id: firefox
+platform: macos
+category: browser
+title: Firefox
+identity:
+  bundle_ids:
+    - org.mozilla.firefox
+  process_names:
+    - firefox
+  profile_roots:
+    - ~/Library/Application Support/Firefox/Profiles
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/cookies.sqlite"
+    - "{profile}/cookies.sqlite-wal"
+    - "{profile}/sessionstore.jsonlz4"
+  corpus:
+    - "{profile}/places.sqlite"
+    - "{profile}/places.sqlite-wal"
+    - "{profile}/formhistory.sqlite"
+    - "{profile}/storage"
+  residue:
+    - "{profile}/cache2"
+    - "{profile}/startupCache"
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep

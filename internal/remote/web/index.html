@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Folio Sync</title>
+<style>
+  :root { color-scheme: light; }
+  body { font: 16px/1.4 -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif; margin: 0; background: #f4f1ea; color: #2b2b2b; }
+  main { max-width: 420px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+  p.sub { color: #6b675f; margin: 0 0 22px; }
+  label { display: block; font-size: 13px; margin: 12px 0 6px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d4cfc4; border-radius: 8px; background: #fff; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  button { padding: 12px 10px; border: 0; border-radius: 10px; background: #3d4a3a; color: #fff; font-weight: 600; }
+  button.alt { background: #8a8174; }
+  button.warn { background: #6b3f3f; grid-column: 1 / -1; }
+  #out { margin-top: 18px; font-size: 13px; color: #4a463e; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Folio Sync</h1>
+  <p class="sub">Local storage companion. Keep this page and your access key.</p>
+  <label>Access key</label>
+  <input id="key" type="password" autocomplete="off" placeholder="paste key"/>
+  <label>Inbox URL (optional, same network)</label>
+  <input id="url" placeholder="http://mac.local:8741"/>
+  <div class="row">
+    <button id="here">I'm here</button>
+    <button id="away" class="alt">Away</button>
+    <button id="lock">Lock session</button>
+    <button id="rotate" class="warn">Rotate key</button>
+  </div>
+  <div id="out"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function hex(buf){ return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+async function sign(secret, op, ts, nonce){
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  const msg = new TextEncoder().encode(op+'|'+ts+'|'+nonce);
+  return hex(await crypto.subtle.sign('HMAC', key, msg));
+}
+function nonce(){ const a=new Uint8Array(8); crypto.getRandomValues(a); return hex(a); }
+async function issue(op){
+  const secret = $('key').value.trim();
+  if(!secret){ $('out').textContent='need access key'; return; }
+  const ts = Math.floor(Date.now()/1000);
+  const n = nonce();
+  const mac = await sign(secret, op, ts, n);
+  const body = {op, ts, nonce:n, mac};
+  const base = $('url').value.trim().replace(/\/$/,'');
+  if(base){
+    try {
+      const r = await fetch(base+'/c', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+      $('out').textContent = await r.text();
+      return;
+    } catch(e){ $('out').textContent = 'direct send failed, downloading file'; }
+  }
+  const yaml = 'op: '+op+'\nts: '+ts+'\nnonce: '+n+'\nmac: '+mac+'\n';
+  const blob = new Blob([yaml], {type:'text/yaml'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = op+'-'+n+'.yaml';
+  a.click();
+  $('out').textContent = 'saved '+a.download+' — put it in Folio/inbox on this Mac';
+}
+['here','away','lock','rotate'].forEach(op => $(op).onclick = () => issue(op));
+</script>
+</body>
+</html>

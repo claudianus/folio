@@ -1,0 +1,42 @@
+id: whale
+platform: macos
+category: browser
+title: Whale
+identity:
+  bundle_ids:
+    - com.naver.Whale
+  process_names:
+    - Whale
+  profile_roots:
+    - ~/Library/Application Support/Naver/Whale
+profiles:
+  - name: Default
+    role: decoy
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/Cookies"
+    - "{profile}/Network/Cookies"
+    - "{profile}/Login Data"
+    - "{profile}/Sessions"
+  corpus:
+    - "{profile}/History"
+    - "{profile}/Local Storage"
+    - "{profile}/IndexedDB"
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/Code Cache"
+  preserve:
+    - "{profile}/Preferences"
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep

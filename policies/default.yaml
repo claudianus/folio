@@ -1,0 +1,41 @@
+schema: 1
+profile_name: default
+machine_mode: keep
+presence_lease: 00:05:00
+quiet_lease: 1.00:00:00
+auth_fail_threshold: 5
+require_second_factor: true
+triggers:
+  on_peer_lost: true
+  on_dock_unplug: true
+  on_unknown_usb: true
+  on_lid_close: true
+  peer_grace: 00:00:05
+targets:
+  packs:
+    - chrome
+    - safari
+    - firefox
+    - edge
+    - whale
+    - kakaotalk
+    - slack
+    - telegram
+    - discord
+    - bitwarden
+    - onepassword
+    - vscode
+    - cursor
+    - antigravity
+    - mail
+    - notes
+    - obsidian
+    - documents
+    - os-user-hygiene
+  extra_paths: []
+decoy:
+  preserve_default_browser_profile: true
+  preserve_machine_usable: true
+epoch_watch_paths:
+  - gen
+epoch: 1

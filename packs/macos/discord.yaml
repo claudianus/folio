@@ -1,0 +1,36 @@
+id: discord
+platform: macos
+category: messenger
+title: Discord
+identity:
+  bundle_ids:
+    - com.hnc.Discord
+  process_names:
+    - Discord
+  profile_roots:
+    - ~/Library/Application Support/discord
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/Cookies"
+    - "{profile}/Local Storage"
+  corpus:
+    - "{profile}/IndexedDB"
+    - "{profile}/Session Storage"
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/Code Cache"
+    - "{profile}/logs"
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep

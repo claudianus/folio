@@ -1,0 +1,31 @@
+id: documents
+platform: macos
+category: office
+title: Documents
+summary: Recents, autosave, shared file lists. User library only.
+identity:
+  bundle_ids: []
+  profile_roots:
+    - ~/Library/Application Support/com.apple.sharedfilelist
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  corpus:
+    - ~/Library/Application Support/com.apple.sharedfilelist
+    - ~/Library/Autosave Information
+  residue:
+    - ~/Library/Caches/com.apple.helpd
+    - ~/Library/Saved Application State
+  session: []
+actions:
+  lock:
+    - workspace_unmount
+  tidy:
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - profile_retire
+    - residue_sweep
+cannot_reach:
+    - cloud document versions

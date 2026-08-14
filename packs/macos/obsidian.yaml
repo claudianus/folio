@@ -1,0 +1,35 @@
+id: obsidian
+platform: macos
+category: office
+title: Obsidian
+identity:
+  bundle_ids:
+    - md.obsidian
+  process_names:
+    - Obsidian
+  profile_roots:
+    - ~/Library/Application Support/obsidian
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/Local Storage"
+    - "{profile}/Session Storage"
+  corpus:
+    - "{profile}/IndexedDB"
+    - "{profile}/Cache"
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/Code Cache"
+    - "{profile}/logs"
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep

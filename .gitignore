@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+.idea/
+.DS_Store
+*.log
+artifacts/
+.tmp-home/
+.tmp-home*/
+dist/
+*.exe
+internal/packs/cloaked/*.bin
+.folio-home/

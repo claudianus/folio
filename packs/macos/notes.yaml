@@ -1,0 +1,32 @@
+id: notes
+platform: macos
+category: office
+title: Notes
+identity:
+  bundle_ids:
+    - com.apple.Notes
+  process_names:
+    - Notes
+  profile_roots:
+    - ~/Library/Group Containers/group.com.apple.notes
+    - ~/Library/Containers/com.apple.Notes
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  corpus:
+    - "{profile}"
+  session: []
+  residue:
+    - ~/Library/Caches/com.apple.Notes
+actions:
+  lock:
+    - workspace_unmount
+  tidy:
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - profile_retire
+    - residue_sweep
+cannot_reach:
+    - iCloud notes

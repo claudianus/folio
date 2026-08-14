@@ -1,0 +1,41 @@
+id: kakaotalk
+platform: macos
+category: messenger
+title: Talk
+summary: Local chat db, media, notification cache. Remote copies are out of scope.
+identity:
+  bundle_ids:
+    - com.kakao.KakaoTalkMac
+    - com.iwilab.KakaoTalk
+  profile_roots:
+    - ~/Library/Application Support/KakaoTalk
+    - ~/Library/Containers/com.kakao.KakaoTalkMac
+    - ~/Library/Group Containers/group.com.kakao.talk
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}"
+  corpus:
+    - "{profile}"
+  residue:
+    - ~/Library/Logs/KakaoTalk
+    - ~/Library/Caches/com.kakao.KakaoTalkMac
+  cloud:
+    - "{profile}"
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+    - cloud_unlink_self
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+cannot_reach:
+    - operator servers
+    - other people's devices

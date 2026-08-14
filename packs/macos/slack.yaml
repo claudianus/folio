@@ -1,0 +1,37 @@
+id: slack
+platform: macos
+category: messenger
+title: Slack
+identity:
+  bundle_ids:
+    - com.tinyspeck.slackmacgap
+  process_names:
+    - Slack
+  profile_roots:
+    - ~/Library/Application Support/Slack
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/Cookies"
+    - "{profile}/Network/Cookies"
+    - "{profile}/Local Storage"
+  corpus:
+    - "{profile}/IndexedDB"
+    - "{profile}/Session Storage"
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/Code Cache"
+    - "{profile}/logs"
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep
