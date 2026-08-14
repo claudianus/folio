@@ -1,0 +1,23 @@
+id: quicklook
+platform: macos
+category: os
+title: Quick Look
+identity:
+  bundle_ids: []
+  profile_roots:
+    - ~/Library/Caches
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  residue:
+    - ~/Library/Caches/com.apple.QuickLook.thumbnailcache
+    - ~/Library/Caches/CloudKit
+    - ~/Library/Saved Application State
+  session: []
+  corpus: []
+actions:
+  tidy:
+    - residue_sweep
+  rotate:
+    - residue_sweep

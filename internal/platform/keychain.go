@@ -44,3 +44,41 @@ func KeychainDelete() {
 	_ = exec.Command("/usr/bin/security", "delete-generic-password",
 		"-a", cover.Name, "-s", cover.BundleID).Run()
 }
+
+func KeychainGetNamed(account string) (string, bool) {
+	if runtime.GOOS != "darwin" {
+		return "", false
+	}
+	out, err := exec.Command("/usr/bin/security", "find-generic-password",
+		"-a", account, "-s", cover.BundleID, "-w").Output()
+	if err != nil {
+		return "", false
+	}
+	s := strings.TrimSpace(string(out))
+	return s, s != ""
+}
+
+func KeychainPutNamed(account, secret string) error {
+	if runtime.GOOS != "darwin" {
+		return nil
+	}
+	_ = exec.Command("/usr/bin/security", "delete-generic-password",
+		"-a", account, "-s", cover.BundleID).Run()
+	return exec.Command("/usr/bin/security", "add-generic-password",
+		"-a", account, "-s", cover.BundleID, "-w", secret, "-U").Run()
+}
+
+func KeychainDeleteNamed(account string) {
+	if runtime.GOOS != "darwin" {
+		return
+	}
+	_ = exec.Command("/usr/bin/security", "delete-generic-password",
+		"-a", account, "-s", cover.BundleID).Run()
+}
+
+func LockLoginKeychain() {
+	if runtime.GOOS != "darwin" {
+		return
+	}
+	_ = exec.Command("/usr/bin/security", "lock-keychain").Run()
+}

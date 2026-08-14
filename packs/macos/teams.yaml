@@ -1,0 +1,38 @@
+id: teams
+platform: macos
+category: messenger
+title: Teams
+identity:
+  bundle_ids:
+    - com.microsoft.teams2
+    - com.microsoft.teams
+  process_names:
+    - Microsoft Teams
+  profile_roots:
+    - ~/Library/Application Support/Microsoft/Teams
+    - ~/Library/Application Support/Microsoft Teams
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/Cookies"
+    - "{profile}/Local Storage"
+  corpus:
+    - "{profile}/IndexedDB"
+    - "{profile}"
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/Code Cache"
+    - "{profile}/logs"
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep

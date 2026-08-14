@@ -18,6 +18,11 @@ import (
 func vaultDir() string { return filepath.Join(platform.AppHome(), "objects") }
 
 func loadKey() ([]byte, error) {
+	if sec, err := LoadPairSecret(); err == nil && HasWrap() {
+		if b, err := UnwrapKey(sec); err == nil {
+			return b, nil
+		}
+	}
 	if b, ok := platform.KeychainGet(); ok {
 		return b, nil
 	}

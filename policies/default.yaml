@@ -12,16 +12,21 @@ triggers:
   on_lid_close: true
   peer_grace: 00:00:05
 targets:
+  discover: true
   packs:
     - chrome
     - safari
     - firefox
     - edge
     - whale
+    - arc
     - kakaotalk
     - slack
     - telegram
     - discord
+    - whatsapp
+    - messages
+    - teams
     - bitwarden
     - onepassword
     - vscode
@@ -30,7 +35,11 @@ targets:
     - mail
     - notes
     - obsidian
+    - notion
+    - zoom
     - documents
+    - quicklook
+    - secrets
     - os-user-hygiene
   extra_paths: []
 decoy:

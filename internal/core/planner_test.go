@@ -61,6 +61,26 @@ func TestBurnRefusedInKeepMode(t *testing.T) {
 	}
 }
 
+func TestDiscoverIncludesUnlisted(t *testing.T) {
+	p := DefaultPolicy()
+	p.Targets.Discover = true
+	p.Targets.Packs = []string{"chrome"}
+	extra := AppPack{ID: "auto-support-foo", Category: "other", Title: "foo"}
+	plan := BuildPlan(p, append(samplePacks(), extra), DepthHotSeize, "t")
+	if !hasVerb(plan, VerbSessionKill, "auto-support-foo") && !hasPack(plan, "auto-support-foo") {
+		t.Fatal("discover should include auto pack")
+	}
+}
+
+func hasPack(plan Plan, id string) bool {
+	for _, a := range plan.Actions {
+		if a.Pack == id {
+			return true
+		}
+	}
+	return false
+}
+
 func TestExtraPathsJoinPanic(t *testing.T) {
 	p := samplePolicy()
 	p.Targets.ExtraPaths = []string{"~/secret/notes"}

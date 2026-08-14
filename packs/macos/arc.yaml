@@ -1,0 +1,42 @@
+id: arc
+platform: macos
+category: browser
+title: Arc
+identity:
+  bundle_ids:
+    - company.thebrowser.Browser
+  process_names:
+    - Arc
+  profile_roots:
+    - ~/Library/Application Support/Arc/User Data
+profiles:
+  - name: Default
+    role: decoy
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/Cookies"
+    - "{profile}/Network/Cookies"
+    - "{profile}/Login Data"
+    - "{profile}/Sessions"
+  corpus:
+    - "{profile}/History"
+    - "{profile}/Local Storage"
+    - "{profile}/IndexedDB"
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/Code Cache"
+  preserve:
+    - "{profile}/Preferences"
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep

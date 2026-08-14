@@ -1,0 +1,31 @@
+id: zoom
+platform: macos
+category: messenger
+title: Zoom
+identity:
+  bundle_ids:
+    - us.zoom.xos
+  process_names:
+    - zoom.us
+  profile_roots:
+    - ~/Library/Application Support/zoom.us
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}"
+  residue:
+    - ~/Library/Logs/zoom.us
+    - ~/Library/Caches/us.zoom.xos
+  corpus: []
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - residue_sweep
+  rotate:
+    - session_kill
+    - residue_sweep
+    - profile_retire

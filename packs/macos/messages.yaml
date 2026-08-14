@@ -1,0 +1,36 @@
+id: messages
+platform: macos
+category: messenger
+title: Messages
+identity:
+  bundle_ids:
+    - com.apple.MobileSMS
+    - com.apple.iChat
+  process_names:
+    - Messages
+  profile_roots:
+    - ~/Library/Messages
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/chat.db"
+    - "{profile}/chat.db-wal"
+  corpus:
+    - "{profile}"
+  residue:
+    - "{profile}/Attachments"
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+cannot_reach:
+    - iCloud messages

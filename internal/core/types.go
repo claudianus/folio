@@ -156,6 +156,7 @@ const (
 	ManualLost
 	ManualPanic
 	ManualBurn
+	ManualDecoy
 )
 
 type AppPack struct {
@@ -207,20 +208,24 @@ func (p AppPack) VerbsFor(depth PlanDepth) []string {
 	if p.Actions == nil {
 		return nil
 	}
-	key := ""
+	return p.Actions[depthKey(depth)]
+}
+
+func depthKey(depth PlanDepth) string {
 	switch depth {
 	case DepthSoftLock:
-		key = "soft"
+		return "soft"
 	case DepthHotSeize:
-		key = "lock"
+		return "lock"
 	case DepthPanic:
-		key = "tidy"
+		return "tidy"
 	case DepthDeadman:
-		key = "rotate"
+		return "rotate"
 	case DepthBurn:
-		key = "purge"
+		return "purge"
+	default:
+		return ""
 	}
-	return p.Actions[key]
 }
 
 type Policy struct {
@@ -238,6 +243,8 @@ type Policy struct {
 	USBAllowlist         []string     `yaml:"usb_allowlist"`
 	PeerStatusFile       string       `yaml:"peer_status_file"`
 	Epoch                int          `yaml:"epoch"`
+	RequireDiskEnc       bool         `yaml:"require_disk_enc"`
+	WrapWithPair         bool         `yaml:"wrap_with_pair"`
 }
 
 type HotSeize struct {
@@ -251,6 +258,8 @@ type HotSeize struct {
 type Targets struct {
 	Packs      []string `yaml:"packs"`
 	ExtraPaths []string `yaml:"extra_paths"`
+	Discover   bool     `yaml:"discover"`
+	Exclude    []string `yaml:"exclude"`
 }
 
 type Decoy struct {
@@ -267,6 +276,8 @@ func DefaultPolicy() Policy {
 		DeadmanLease:        "1.00:00:00",
 		AuthFailThreshold:   5,
 		RequireSecondFactor: true,
+		RequireDiskEnc:      true,
+		WrapWithPair:        true,
 		HotSeize: HotSeize{
 			OnPeerLost:   true,
 			OnDockUnplug: true,
@@ -274,12 +285,13 @@ func DefaultPolicy() Policy {
 			OnLidClose:   true,
 			PeerGrace:    "00:00:05",
 		},
-		Targets: Targets{Packs: []string{
-			"chrome", "safari", "firefox", "edge", "whale",
-			"kakaotalk", "slack", "telegram", "discord",
+		Targets: Targets{Discover: true, Packs: []string{
+			"chrome", "safari", "firefox", "edge", "whale", "arc",
+			"kakaotalk", "slack", "telegram", "discord", "whatsapp", "messages", "teams",
 			"bitwarden", "onepassword",
 			"vscode", "cursor", "antigravity",
-			"mail", "notes", "obsidian", "documents", "os-user-hygiene",
+			"mail", "notes", "obsidian", "notion", "zoom",
+			"documents", "quicklook", "secrets", "os-user-hygiene",
 		}},
 		Decoy: Decoy{PreserveDefaultBrowserProfile: true, PreserveMachineUsable: true},
 		Epoch: 1,

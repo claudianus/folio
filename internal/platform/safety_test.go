@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -13,6 +14,22 @@ func TestAllowsHomeAndApp(t *testing.T) {
 	}
 	if !Allowed(filepath.Join(app, "keys", "material"), home, app) {
 		t.Fatal("app home should be allowed")
+	}
+}
+
+func TestRejectsSymlinkEscape(t *testing.T) {
+	home := t.TempDir()
+	app := filepath.Join(home, "app")
+	_ = os.MkdirAll(app, 0o755)
+	outside := filepath.Join(t.TempDir(), "secret")
+	_ = os.WriteFile(outside, []byte("x"), 0o600)
+	link := filepath.Join(home, "Library", "escape")
+	_ = os.MkdirAll(filepath.Dir(link), 0o755)
+	if err := os.Symlink(outside, link); err != nil {
+		t.Skip(err)
+	}
+	if Allowed(link, home, app) {
+		t.Fatal("symlink escape")
 	}
 }
 

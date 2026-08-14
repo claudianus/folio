@@ -15,6 +15,9 @@ func PairSecretPath() string {
 }
 
 func LoadPairSecret() (string, error) {
+	if s, ok := platform.KeychainGetNamed("folio-pair"); ok && len(s) >= 32 {
+		return s, nil
+	}
 	raw, err := os.ReadFile(PairSecretPath())
 	if err != nil {
 		return "", err
@@ -33,7 +36,17 @@ func EnsurePairSecret() (string, error) {
 	if err := os.MkdirAll(filepath.Dir(PairSecretPath()), 0o700); err != nil {
 		return "", err
 	}
-	return s, os.WriteFile(PairSecretPath(), []byte(s), 0o600)
+	_ = platform.KeychainPutNamed("folio-pair", s)
+	if _, ok := platform.KeychainGetNamed("folio-pair"); ok {
+		_ = os.Remove(PairSecretPath())
+	} else if err := os.WriteFile(PairSecretPath(), []byte(s), 0o600); err != nil {
+		return "", err
+	}
+	if raw, err := os.ReadFile(platform.KeyPath()); err == nil && LoadPolicy().WrapWithPair {
+		_ = WrapKey(raw, s)
+		_ = os.Remove(platform.KeyPath())
+	}
+	return s, nil
 }
 
 func InboxDirs() []string {

@@ -44,6 +44,8 @@ Pack catalogs are compiled into the binary (`go run ./tools/cloak` first).
 
 Destructive actions require `--confirm`. Paths outside your home directory are ignored.
 
+Optional extras: `sim` dry-runs a situation, `scan` lists app folders that are not in a pack, `pin` stores a daily code and a guest code, `unlock` chooses which profile to open. With `discover: true` (default), Folio also inventories folders under `~/Library` and applies cache maps to apps it has never seen before. Deletes unlink files and drop local Time Machine snapshots; APFS copy-on-write means overwrite is not used.
+
 Settings live in `~/Library/Application Support/Folio`.
 
 ## Layout

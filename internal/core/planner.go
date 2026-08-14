@@ -23,7 +23,7 @@ func BuildPlan(policy Policy, packs []AppPack, depth PlanDepth, reason string) P
 		}
 	}
 
-	enabled := filterPacks(packs, policy.Targets.Packs)
+	enabled := filterPacksEx(packs, policy.Targets)
 	actions := globalActions(depth)
 	for _, pack := range enabled {
 		actions = append(actions, packActions(pack, depth, policy)...)
@@ -49,12 +49,33 @@ func BuildPlan(policy Policy, packs []AppPack, depth PlanDepth, reason string) P
 }
 
 func filterPacks(packs []AppPack, ids []string) []AppPack {
+	return filterPacksEx(packs, Targets{Packs: ids})
+}
+
+func filterPacksEx(packs []AppPack, t Targets) []AppPack {
+	ex := map[string]struct{}{"folio": {}, "folioapp": {}}
+	for _, id := range t.Exclude {
+		ex[strings.ToLower(id)] = struct{}{}
+	}
+	if t.Discover {
+		var out []AppPack
+		for _, p := range packs {
+			if _, skip := ex[strings.ToLower(p.ID)]; skip {
+				continue
+			}
+			out = append(out, p)
+		}
+		return out
+	}
 	want := map[string]struct{}{}
-	for _, id := range ids {
+	for _, id := range t.Packs {
 		want[strings.ToLower(id)] = struct{}{}
 	}
 	var out []AppPack
 	for _, p := range packs {
+		if _, skip := ex[strings.ToLower(p.ID)]; skip {
+			continue
+		}
 		if _, ok := want[strings.ToLower(p.ID)]; ok {
 			out = append(out, p)
 		}
@@ -88,8 +109,9 @@ func globalActions(depth PlanDepth) []PlannedAction {
 }
 
 func packActions(pack AppPack, depth PlanDepth, policy Policy) []PlannedAction {
-	names := pack.VerbsFor(depth)
-	if len(names) == 0 {
+	key := depthKey(depth)
+	names, defined := pack.Actions[key]
+	if !defined {
 		names = inherited(depth)
 	}
 	var out []PlannedAction
@@ -174,6 +196,22 @@ func AnalyzeConflicts(policy Policy, plan Plan, packs []AppPack) []string {
 	byID := map[string]AppPack{}
 	for _, p := range packs {
 		byID[strings.ToLower(p.ID)] = p
+	}
+	ids := map[string]bool{}
+	for _, p := range packs {
+		ids[strings.ToLower(p.ID)] = true
+	}
+	if ids["chrome"] && ids["bitwarden"] && plan.Depth >= DepthPanic {
+		c = append(c, "browser logins and the vault both rotate; pick one as the daily login store")
+	}
+	if ids["notes"] && plan.Depth >= DepthPanic {
+		c = append(c, "notes: only local copies; hosted notes stay")
+	}
+	if ids["secrets"] && plan.Depth < DepthDeadman {
+		c = append(c, "secrets pack waits for rotate; lock leaves ssh/aws keys")
+	}
+	if policy.RequireDiskEnc && plan.Depth >= DepthHotSeize {
+		c = append(c, "disk encryption should be on or lock only protects this login")
 	}
 	for _, a := range plan.Actions {
 		pack, ok := byID[strings.ToLower(a.Pack)]

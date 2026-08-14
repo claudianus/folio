@@ -48,6 +48,14 @@ func Doctor() []DocLine {
 	lines = append(lines, DocLine{"screen", !f.ScreenLocked, fmt.Sprintf("locked=%v", f.ScreenLocked)})
 	_, pairErr := os.Stat(PairSecretPath())
 	lines = append(lines, DocLine{"access-key", pairErr == nil, PairSecretPath()})
+	lines = append(lines, DocLine{"wrap", HasWrap() || !p.WrapWithPair, fmt.Sprintf("on=%v", HasWrap())})
+	_, pinErr := os.Stat(filepath.Join(platform.AppHome(), "keys", "pin.real"))
+	lines = append(lines, DocLine{"codes", pinErr == nil, "daily/guest"})
+	if err := CheckDiskEnc(); err != nil {
+		lines = append(lines, DocLine{"disk-gate", false, err.Error()})
+	} else {
+		lines = append(lines, DocLine{"disk-gate", true, "ok"})
+	}
 	return lines
 }
 

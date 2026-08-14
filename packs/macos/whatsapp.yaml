@@ -1,0 +1,33 @@
+id: whatsapp
+platform: macos
+category: messenger
+title: WhatsApp
+identity:
+  bundle_ids:
+    - net.whatsapp.WhatsApp
+  process_names:
+    - WhatsApp
+  profile_roots:
+    - ~/Library/Group Containers/group.net.whatsapp.WhatsApp.shared
+    - ~/Library/Application Support/WhatsApp
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}"
+  corpus:
+    - "{profile}"
+  residue:
+    - ~/Library/Caches/net.whatsapp.WhatsApp
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep

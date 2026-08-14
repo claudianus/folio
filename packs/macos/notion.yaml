@@ -1,0 +1,37 @@
+id: notion
+platform: macos
+category: office
+title: Notion
+identity:
+  bundle_ids:
+    - notion.id
+  process_names:
+    - Notion
+  profile_roots:
+    - ~/Library/Application Support/Notion
+profiles:
+  - name: "*"
+    role: sensitive
+paths:
+  session:
+    - "{profile}/Cookies"
+    - "{profile}/Local Storage"
+  corpus:
+    - "{profile}/IndexedDB"
+    - "{profile}/Session Storage"
+  residue:
+    - "{profile}/Cache"
+    - "{profile}/Code Cache"
+    - "{profile}/logs"
+actions:
+  lock:
+    - session_kill
+  tidy:
+    - session_kill
+    - residue_sweep
+  rotate:
+    - session_kill
+    - profile_retire
+    - residue_sweep
+cannot_reach:
+    - hosted workspace

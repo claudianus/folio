@@ -92,6 +92,8 @@ func selectDepth(policy Policy, state AgentState, snap TriggerSnapshot) (PlanDep
 		return DepthPanic, "manual missing"
 	case ManualHotSeize:
 		return DepthHotSeize, "manual lock"
+	case ManualDecoy:
+		return DepthDeadman, "guest profile"
 	}
 	if snap.WatchedEpoch > state.Epoch {
 		return DepthDeadman, "generation ahead"

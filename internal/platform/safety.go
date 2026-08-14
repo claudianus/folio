@@ -17,7 +17,18 @@ func Allowed(path, home, appHome string) bool {
 	if denied(full) {
 		return false
 	}
-	return under(full, home) || under(full, appHome)
+	if !under(full, home) && !under(full, appHome) {
+		return false
+	}
+	if resolved, err := filepath.EvalSymlinks(full); err == nil {
+		if denied(resolved) {
+			return false
+		}
+		if !under(resolved, home) && !under(resolved, appHome) {
+			return false
+		}
+	}
+	return true
 }
 
 func Filter(paths []string, home, appHome string) (allowed, skipped []string) {

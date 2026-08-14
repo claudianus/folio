@@ -3,6 +3,7 @@ package engine
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/claudianus/folio/internal/platform"
@@ -21,6 +22,12 @@ func ServeCompanion(addr string, dry bool) error {
 			http.Error(w, "method", 405)
 			return
 		}
+		hosthdr := r.Host
+		if hosthdr != "" && !strings.HasPrefix(hosthdr, "127.0.0.1") && !strings.HasPrefix(hosthdr, "localhost") && !strings.HasPrefix(addr, "0.0.0.0") {
+			http.Error(w, "host", 403)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 1<<16)
 		secret, err := LoadPairSecret()
 		if err != nil {
 			http.Error(w, "no key", 503)

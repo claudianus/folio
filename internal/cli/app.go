@@ -22,7 +22,7 @@ import (
 func Run(args []string) int {
 	if len(args) == 0 {
 		fmt.Printf("%s %s — %s\n", cover.Name, cover.Version, cover.Tagline)
-		fmt.Println("setup | status | doctor | tidy | lock | rotate | recover | helper | companion")
+		fmt.Println("setup | status | doctor | tidy | lock | rotate | recover | sim | scan")
 		return 0
 	}
 	cmd, rest := args[0], args[1:]
@@ -69,6 +69,14 @@ func Run(args []string) int {
 		return workshop(rest)
 	case "verify":
 		return verify()
+	case "sim":
+		return sim(rest)
+	case "scan":
+		return scan()
+	case "pin":
+		return pinCmd(rest)
+	case "unlock":
+		return unlock(rest)
 	case "packs":
 		if !cover.DevMode() {
 			fmt.Fprintln(os.Stderr, "unknown command")
@@ -105,6 +113,10 @@ func help() {
 	fmt.Println("companion  phone page + access key")
 	fmt.Println("serve      local companion HTTP")
 	fmt.Println("remote     lock|rotate|here|away")
+	fmt.Println("sim        idle|away|lock|rotate|guest")
+	fmt.Println("scan       find unmapped app folders")
+	fmt.Println("pin        set daily/guest codes")
+	fmt.Println("unlock     enter a code")
 }
 
 func setup() int {
@@ -176,7 +188,8 @@ func status() int {
 	fmt.Printf("sensitive  open=%v retired=%v\n", st.SensitiveUnlocked, st.SensitiveDead)
 	fmt.Printf("last       %s applied=%d\n", st.LastDecision, st.LastApplied)
 	fmt.Printf("disk enc   %v\n", f.DiskEnc)
-	fmt.Printf("packs      %d\n", len(engine.LoadPolicy().Targets.Packs))
+	cat := packs.Load(host)
+	fmt.Printf("maps       %d discover=%v\n", len(cat.Packs), p.Targets.Discover)
 	fmt.Printf("companion  %s\n", fmtBool(f.PeerNearby))
 	fmt.Printf("power      %s\n", fmtBool(f.OnAcPower))
 	fmt.Printf("lid        %s\n", fmtBool(f.LidClosed))
@@ -269,6 +282,10 @@ func helper(args []string) int {
 		_ = engine.RunGuard(ctx, platform.New(), dry)
 		return 0
 	case "install":
+		if err := engine.CheckDiskEnc(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
 		return installHelper()
 	default:
 		fmt.Fprintln(os.Stderr, "unknown helper command")
@@ -587,6 +604,7 @@ func workshop(args []string) int {
 	fmt.Printf("unknown accessory → %v\n", p.HotSeize.OnUnknownUSB)
 	fmt.Printf("targets: %s\n", strings.Join(p.Targets.Packs, ", "))
 	fmt.Printf("host: %s\n", p.MachineMode)
+	fmt.Printf("disk-enc required: %v wrap: %v\n", p.RequireDiskEnc, p.WrapWithPair)
 	return 0
 }
 
@@ -614,10 +632,112 @@ func applySet(p *core.Policy, assignment string) error {
 		p.HotSeize.OnUnknownUSB = v == "true" || v == "1"
 	case "machine_mode":
 		p.MachineMode = v
+	case "require_disk_enc":
+		p.RequireDiskEnc = v == "true" || v == "1"
+	case "wrap_with_pair":
+		p.WrapWithPair = v == "true" || v == "1"
 	default:
+		if strings.HasPrefix(k, "pack.") {
+			id := strings.TrimPrefix(k, "pack.")
+			on := v == "true" || v == "1" || v == "on"
+			p.Targets.Packs = togglePack(p.Targets.Packs, id, on)
+			return nil
+		}
 		return fmt.Errorf("unknown key")
 	}
 	return nil
+}
+
+func togglePack(ids []string, id string, on bool) []string {
+	var out []string
+	found := false
+	for _, x := range ids {
+		if strings.EqualFold(x, id) {
+			found = true
+			if on {
+				out = append(out, x)
+			}
+			continue
+		}
+		out = append(out, x)
+	}
+	if on && !found {
+		out = append(out, id)
+	}
+	return out
+}
+
+func sim(args []string) int {
+	name := "lock"
+	if len(args) > 0 {
+		name = args[0]
+	}
+	plan, _ := engine.Simulate(name)
+	for _, line := range core.Explain(plan) {
+		fmt.Println(line)
+	}
+	printPlan(plan)
+	return 0
+}
+
+func scan() int {
+	cat := packs.Load(platform.New())
+	matched, unknown := core.ScanSupport(platform.Home(), cat.Packs)
+	fmt.Printf("mapped %d\n", len(matched))
+	for _, h := range matched {
+		fmt.Printf("  %s  %s\n", h.Matched, h.Dir)
+	}
+	fmt.Printf("unmapped %d\n", len(unknown))
+	for i, h := range unknown {
+		if i >= 30 {
+			fmt.Println("  ...")
+			break
+		}
+		sug := core.SuggestPack(h.Dir)
+		if sug != "" {
+			fmt.Printf("  %s  ?%s\n", h.Dir, sug)
+		} else {
+			fmt.Printf("  %s\n", h.Dir)
+		}
+	}
+	return 0
+}
+
+func pinCmd(args []string) int {
+	if len(args) < 1 {
+		fmt.Println("pin set <daily> [guest]")
+		return 2
+	}
+	if args[0] != "set" || len(args) < 2 {
+		return 2
+	}
+	guest := ""
+	if len(args) > 2 {
+		guest = args[2]
+	}
+	if err := engine.SetPins(args[1], guest); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	fmt.Println("codes saved")
+	return 0
+}
+
+func unlock(args []string) int {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "unlock <code>")
+		return 2
+	}
+	switch engine.CheckPIN(args[0]) {
+	case "real":
+		return trigger(core.ManualPresence, nil)
+	case "guest":
+		fmt.Println("opening guest profile")
+		return trigger(core.ManualDecoy, []string{"--confirm"})
+	default:
+		fmt.Fprintln(os.Stderr, "unknown code")
+		return 1
+	}
 }
 
 func verify() int {

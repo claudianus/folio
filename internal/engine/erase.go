@@ -1,8 +1,6 @@
 package engine
 
 import (
-	"crypto/rand"
-	"io"
 	"os"
 	"path/filepath"
 )
@@ -35,9 +33,20 @@ func Erase(path string, dryRun bool) EraseResult {
 }
 
 func eraseDir(path string) error {
-	return filepath.Walk(path, func(p string, info os.FileInfo, err error) error {
+	return filepath.WalkDir(path, func(p string, d os.DirEntry, err error) error {
 		if err != nil {
-			return err
+			return nil
+		}
+		info, err := os.Lstat(p)
+		if err != nil {
+			return nil
+		}
+		if info.Mode()&os.ModeSymlink != 0 {
+			_ = os.Remove(p)
+			if info.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
 		}
 		if info.Mode().IsRegular() {
 			_ = eraseFile(p)
@@ -47,47 +56,8 @@ func eraseDir(path string) error {
 }
 
 func eraseFile(path string) error {
-	f, err := os.OpenFile(path, os.O_WRONLY, 0)
-	if err != nil {
-		return os.Remove(path)
-	}
-	st, err := f.Stat()
-	if err != nil {
-		f.Close()
-		return err
-	}
-	buf := make([]byte, 8192)
-	left := st.Size()
-	for left > 0 {
-		n := int64(len(buf))
-		if left < n {
-			n = left
-		}
-		_, _ = rand.Read(buf[:n])
-		if _, err := f.Write(buf[:n]); err != nil {
-			f.Close()
-			return err
-		}
-		left -= n
-	}
-	_ = f.Sync()
-	f.Close()
-	dir := filepath.Dir(path)
-	tmp := filepath.Join(dir, "."+randomName())
-	if err := os.Rename(path, tmp); err != nil {
-		return os.Remove(path)
-	}
-	return os.Remove(tmp)
-}
-
-func randomName() string {
-	b := make([]byte, 8)
-	_, _ = io.ReadFull(rand.Reader, b)
-	const hex = "0123456789abcdef"
-	out := make([]byte, 16)
-	for i, v := range b {
-		out[i*2] = hex[v>>4]
-		out[i*2+1] = hex[v&0x0f]
-	}
-	return string(out)
+	// APFS is copy-on-write: overwriting allocates new blocks and leaves
+	// the old extent. Unlink + snapshot drop is the honest user-space move.
+	_ = os.Chmod(path, 0o600)
+	return os.Remove(path)
 }

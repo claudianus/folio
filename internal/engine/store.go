@@ -111,6 +111,11 @@ func EnsureVault() error {
 		return err
 	}
 	_ = platform.KeychainPut(b)
+	if psec, err := LoadPairSecret(); err == nil && LoadPolicy().WrapWithPair {
+		if err := WrapKey(b, psec); err == nil {
+			_ = os.Remove(p)
+		}
+	}
 	return nil
 }
 
@@ -130,6 +135,9 @@ func KillVault(dry bool) EraseResult {
 	_ = os.MkdirAll(filepath.Dir(platform.KeyPath()), 0o700)
 	if !dry {
 		platform.KeychainDelete()
+		platform.KeychainDeleteNamed("folio-pair")
+		_ = Erase(wrapPath(), false)
+		_ = Erase(PairSecretPath(), false)
 	}
 	return Erase(platform.KeyPath(), dry)
 }

@@ -89,6 +89,28 @@ func ExpandPackPaths(pack AppPack, templates []string, role ProfileRole, home st
 		}
 		add(expanded)
 	}
+	return WithSidecars(out)
+}
+
+// WithSidecars adds SQLite/LevelDB companion files examiners recover first.
+func WithSidecars(paths []string) []string {
+	seen := map[string]struct{}{}
+	var out []string
+	add := func(p string) {
+		k := strings.ToLower(p)
+		if _, ok := seen[k]; ok {
+			return
+		}
+		seen[k] = struct{}{}
+		out = append(out, p)
+	}
+	suffixes := []string{"-wal", "-shm", "-journal", ".db-wal", ".db-shm"}
+	for _, p := range paths {
+		add(p)
+		for _, s := range suffixes {
+			add(p + s)
+		}
+	}
 	return out
 }
 

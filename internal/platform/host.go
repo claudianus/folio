@@ -64,7 +64,7 @@ func (Mac) AuthFailures() int { return readFailCount() }
 func (m Mac) QuitApps(bundleIDs, processNames []string) []string {
 	var done []string
 	for _, id := range bundleIDs {
-		if id == "" {
+		if !safeIdent(id) {
 			continue
 		}
 		_ = exec.Command("/usr/bin/osascript", "-e",
@@ -72,7 +72,7 @@ func (m Mac) QuitApps(bundleIDs, processNames []string) []string {
 		done = append(done, id)
 	}
 	for _, name := range processNames {
-		if name == "" {
+		if !safeIdent(name) {
 			continue
 		}
 		_ = exec.Command("/usr/bin/killall", "-q", name).Run()
@@ -223,6 +223,24 @@ func readDuration(name string) (time.Duration, bool) {
 		return 0, false
 	}
 	return time.Duration(sec) * time.Second, true
+}
+
+func safeIdent(s string) bool {
+	if s == "" || len(s) > 80 {
+		return false
+	}
+	for _, r := range s {
+		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' {
+			continue
+		}
+		switch r {
+		case '.', '-', '_', ' ':
+			continue
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 func boolPtr(v bool) *bool { return &v }

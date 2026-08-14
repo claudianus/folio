@@ -6,7 +6,7 @@ import "os"
 var (
 	// Overridden at link time: -X github.com/claudianus/folio/internal/cover.Name=...
 	Name      = "Folio"
-	Version   = "2.2.0"
+	Version   = "3.2.0"
 	BundleID  = "com.folioapp.helper"
 	Tagline   = "Local storage maintenance"
 	Copyright = "Folio Labs"

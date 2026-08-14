@@ -20,7 +20,9 @@ func Execute(host platform.Host, policy core.Policy, plan core.Plan, packs []cor
 	r := Report{Plan: plan, DryRun: dry}
 	home := platform.Home()
 	app := platform.AppHome()
-	_ = EnsureVault()
+	if plan.Depth < core.DepthDeadman {
+		_ = EnsureVault()
+	}
 
 	for _, a := range plan.Actions {
 		switch a.Verb {
@@ -57,6 +59,13 @@ func Execute(host platform.Host, policy core.Policy, plan core.Plan, packs []cor
 		}
 	}
 	r.Checks = Verify(plan, packs, home, app, dry)
+	if !dry && plan.Depth >= core.DepthPanic {
+		PurgeLocalSnapshots()
+	}
+	if !dry && plan.Depth >= core.DepthDeadman {
+		SelfClean(plan.Depth)
+		platform.LockLoginKeychain()
+	}
 	if !dry && plan.Depth >= core.DepthHotSeize {
 		Notify("Storage maintenance finished")
 	}
